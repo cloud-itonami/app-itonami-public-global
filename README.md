@@ -40,6 +40,8 @@ tools/verify_citations.cljk # Live gate: every citation must return 2xx
 tools/check_citation_status.cljk # Weekly manual status check (AWAI-3824)
 receipts/                   # Dated status receipts, one file per weekly run
 test/run.cljk               # Offline gate: the records parse and agree
+test/public_global/citation_status_test.cljk # Offline gate: 403 bot-blocked vs dead URL vs stale receipt
+test/fixtures/citation-status/ # Synthetic offline fixtures (example.org only, never a live host)
 ```
 
 Every path above exists — `test/public_global/records_test.cljk` reads this
@@ -55,7 +57,7 @@ implements is `MCP_TOOLS.md`; the component itself stayed behind in
 ## Gates
 
 ```bash
-kbb --backend sci --classpath "test:." test/run.cljk        # offline: parses, shapes, this README
+kbb --backend sci --classpath "test:." test/run.cljk        # offline: parses, shapes, this README, status verdicts
 kbb --backend sci tools/verify_citations.cljk               # live: every cited URL returns 2xx
 ```
 

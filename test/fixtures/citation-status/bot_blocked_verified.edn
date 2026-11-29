@@ -1,0 +1,21 @@
+;; Synthetic offline fixture (Ontology Collector Item #263 slice): an ordinary
+;; HTTP 403 bot-blocked result as `tools/check_citation_status.cljk` records
+;; it. The primary URL answers 403 to both HEAD and Range GET because of a bot
+;; wall -- not a move and not dead -- so the entry keeps its canonical
+;; `:cite/url` and carries `:cite/bot-blocked true` plus a machine-checkable
+;; `:cite/check-url` from the same source family. The check URL answers 2xx,
+;; so the result is verified (`:via-check-url true`) and carries no `:why`.
+;; Mirrors the real `:worldbank/data-portal` row in receipts/2026-11-23.edn.
+;;
+;; All hosts are example.org (RFC 2606). This fixture must never name a live
+;; host: offline means offline.
+{:cite/id :synth/bot-blocked-portal
+ :cite/url "https://example.org/data-portal"
+ :method "GET"
+ :class :4xx
+ :status 403
+ :bot-blocked true
+ :check-url "https://example.org/api/country?format=json&per_page=1"
+ :check-method "HEAD"
+ :check-status 200
+ :via-check-url true}

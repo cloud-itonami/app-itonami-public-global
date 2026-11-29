@@ -1,0 +1,23 @@
+;; Synthetic offline fixture (Ontology Collector Item #263 slice): a receipt
+;; older than 7 days. Every entry in it is 2xx -- staleness is about the age
+;; of the run, not the status of its rows. The regression test reads
+;; `:receipt/date` against an explicit reference date carried by each test
+;; (never the wall clock), so this fixture answers the same way whenever it
+;; runs.
+;;
+;; All hosts are example.org (RFC 2606). This fixture must never name a live
+;; host: offline means offline.
+{:receipt/date "2026-10-01"
+ :receipt/policy "synthetic fixture for the >7-day freshness regression (Item #263 slice)"
+ :receipt/tool "tools/check_citation_status.cljk"
+ :receipt/tool-revision "synthetic"
+ :receipt/catalog "synthetic"
+ :receipt/catalog-entries 1
+ :receipt/user-agent "Mozilla/5.0 (compatible; citation-status-check/1.0)"
+ :receipt/totals {:2xx 1 :3xx 0 :4xx 0 :5xx 0 :error 0}
+ :receipt/bot-blocked 0
+ :receipt/entries [{:cite/id :synth/ok-landing
+                    :cite/url "https://example.org/ok"
+                    :method "HEAD"
+                    :class :2xx
+                    :status 200}]}

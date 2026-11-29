@@ -3,10 +3,11 @@
 
   Exits 2 when nothing ran. A harness that finds no tests and reports success
   is indistinguishable from one that found them all and they passed — and this
-  repository has exactly one suite, so an empty run is the likeliest way for
+  repository has exactly two suites, so an empty run is the likeliest way for
   the gate to go quiet without anybody noticing."
   (:require [kotoba.test :as t]
-            [public-global.records-test]))
+            [public-global.records-test]
+            [public-global.citation-status-test]))
 
 ;; Why the exit code comes from a report method and not from the return value
 ;; of `run-tests`:
@@ -40,4 +41,4 @@
       (t/successful? m) (set! (.-exitCode js/process) 0)
       :else (set! (.-exitCode js/process) 1))))
 
-(t/run-tests 'public-global.records-test)
+(t/run-tests 'public-global.records-test 'public-global.citation-status-test)
