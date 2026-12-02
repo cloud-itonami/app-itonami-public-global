@@ -1,0 +1,17 @@
+;; Synthetic offline fixture (Ontology Collector Item #263 slice): a dead URL
+;; as `tools/check_citation_status.cljk` records it. No bot-blocked mark, the
+;; probe failed, and the entry names its cause (`:why`) and carries no
+;; `:via-check-url`.
+;;
+;; A bot-blocked entry whose check URL ALSO fails is recorded the same way --
+;; `:why` naming both causes, still no `:via-check-url` -- and the regression
+;; test covers that shape inline next to this fixture.
+;;
+;; All hosts are example.org (RFC 2606). This fixture must never name a live
+;; host: offline means offline.
+{:cite/id :synth/dead-landing
+ :cite/url "https://example.org/unlinked-landing"
+ :method "GET"
+ :class :4xx
+ :status 404
+ :why "HTTP 404"}

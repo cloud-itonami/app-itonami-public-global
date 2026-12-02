@@ -1,0 +1,229 @@
+(ns public-global.citation-status-test
+  "Offline regression for the citation-status verdicts (Ontology Collector
+  Item #263 slice: ZB14-043/044 and related freshness consistency).
+
+  `tools/check_citation_status.cljk` is the LIVE gate: it fetches every
+  citation and is therefore worth exactly as much as the network at the moment
+  it runs. It cannot answer the questions below without going red for reasons
+  that are not about this repository -- a bot wall, a dead host, last week's
+  run -- so the three outcomes the weekly triage must not confuse are pinned
+  here instead, with synthetic fixtures only (example.org, never a live host):
+
+  - an ordinary HTTP 403 bot-blocked result: primary 403, the entry carries
+    `:cite/bot-blocked true` with a `:cite/check-url` that answers 2xx, and
+    the row is recorded `:via-check-url true` with no `:why`;
+  - a dead URL: recorded with a `:why` naming the cause and no
+    `:via-check-url` (a bot-blocked entry whose check URL also fails lands
+    here too, its `:why` naming both causes);
+  - a receipt older than 7 days: stale, even when every entry in it is 2xx.
+
+  Dates are compared as YYYY-MM-DD civil days against an explicit reference
+  date carried by each test -- never the wall clock -- so these tests answer
+  the same way on any date they run. A freshness test that reads the wall
+  clock would go red with time, which is the failure it exists to catch."
+  (:require [clojure.edn :as edn]
+            [kotoba.io :as kio]
+            [kotoba.lang.text :as str]
+            [kotoba.test :refer [deftest is testing]]
+            #?(:cljs ["fs" :as fs])))
+
+(defn- slurp* [path]
+  #?(:cljs (.readFileSync fs path "utf8")
+     :clj (slurp path)))
+
+(defn- exists? [path]
+  #?(:cljs (.existsSync fs path)
+     :clj (kio/exists? (kio/file ^String path))))
+
+(defn- read-edn [path]
+  (edn/read-string (slurp* path)))
+
+;; -- status class, mirroring tools/check_citation_status.cljk ----------------
+;;
+;; The checker probes HEAD, retried once with Range GET, and records the
+;; class below. The fixtures carry the class the checker would have recorded;
+;; this mirror keeps the two from drifting apart without touching the network.
+
+(defn- classify [status]
+  (cond
+    (and (>= status 200) (<= status 299)) :2xx
+    (and (>= status 300) (<= status 399)) :3xx
+    (and (>= status 400) (<= status 499)) :4xx
+    (and (>= status 500) (<= status 599)) :5xx
+    :else :error))
+
+;; -- verdicts, mirroring the checker's receipt rows --------------------------
+;;
+;; A bot-blocked row keeps its primary 4xx class in the receipt totals (see
+;; receipts/2026-11-23.edn: 27 x 2xx, 1 x 4xx, the 4xx being the verified
+;; data-portal row), so the class alone cannot tell it from a dead URL. What
+;; tells them apart is the receipt shape: verified carries `:via-check-url
+;; true` and no `:why`; dead carries a `:why` and no `:via-check-url`. The
+;; two predicates below are that distinction, and the tests assert they are
+;; disjoint.
+
+(defn- bot-blocked-verified? [entry]
+  (boolean
+   (and (true? (:bot-blocked entry))
+        (true? (:via-check-url entry))
+        (string? (:check-url entry))
+        (integer? (:check-status entry))
+        (= :2xx (classify (:check-status entry)))
+        (nil? (:why entry)))))
+
+(defn- dead? [entry]
+  (boolean
+   (and (string? (:why entry))
+        (not (str/blank? (:why entry)))
+        (nil? (:via-check-url entry)))))
+
+;; -- freshness, in whole civil days ------------------------------------------
+;;
+;; Receipts are weekly runs; a receipt older than 7 days is stale. Pure
+;; Gregorian day arithmetic (Howard Hinnant's days-from-civil), so the answer
+;; needs no host clock and no date library beyond the YYYY-MM-DD strings the
+;; checker already writes. `edn/read-string` parses the digit runs: no host
+;; integer parser, which would differ per backend.
+
+(defn- days-from-civil [y m d]
+  (let [yp (if (<= m 2) (dec y) y)
+        era (quot (if (>= yp 0) yp (- yp 399)) 400)
+        yoe (- yp (* era 400))
+        mp (mod (+ m (if (> m 2) -3 9)) 12)
+        doy (+ (quot (+ (* 153 mp) 2) 5) d -1)
+        doe (+ (* yoe 365) (quot yoe 4) (- (quot yoe 100)) doy)]
+    (+ (* era 146097) doe -719468)))
+
+(defn- parse-iso-date [s]
+  (let [parts (str/split s #"-")]
+    (when (= 3 (count parts))
+      (mapv edn/read-string parts))))
+
+(def freshness-window-days 7)
+
+(defn- stale?
+  "True when `receipt-date` is older than `freshness-window-days` before
+  `ref-date`. Exactly 7 days is still fresh; 8 is stale."
+  [receipt-date ref-date]
+  (> (- (apply days-from-civil (parse-iso-date ref-date))
+        (apply days-from-civil (parse-iso-date receipt-date)))
+     freshness-window-days))
+
+;; -- the three cases ----------------------------------------------------------
+
+(deftest ordinary-403-bot-blocked-is-verified-not-dead
+  (let [path "test/fixtures/citation-status/bot_blocked_verified.edn"]
+    (testing "fixture exists and parses"
+      (is (exists? path))
+      (is (map? (read-edn path))))
+    (let [entry (read-edn path)]
+      (testing "synthetic only: no live host"
+        (doseq [u [(:cite/url entry) (:check-url entry)]]
+          (is (str/starts-with? u "https://example.org/")
+              (str "fixture must stay on example.org, got " u))))
+      (testing "the primary 403 is kept, not rewritten"
+        (is (= 403 (:status entry)))
+        (is (= :4xx (:class entry)))
+        (is (= :4xx (classify (:status entry)))))
+      (testing "verified via the check URL, which answers 2xx"
+        (is (= 200 (:check-status entry)))
+        (is (bot-blocked-verified? entry)))
+      (testing "verified and dead are disjoint"
+        (is (not (dead? entry)))))))
+
+(deftest dead-url-is-dead-not-verified
+  (let [path "test/fixtures/citation-status/dead_url.edn"]
+    (testing "fixture exists and parses"
+      (is (exists? path))
+      (is (map? (read-edn path))))
+    (let [entry (read-edn path)]
+      (testing "synthetic only: no live host"
+        (is (str/starts-with? (:cite/url entry) "https://example.org/")))
+      (testing "names its cause, carries no via-check-url"
+        (is (= "HTTP 404" (:why entry)))
+        (is (dead? entry)))
+      (testing "dead and verified are disjoint"
+        (is (not (bot-blocked-verified? entry))))))
+  (testing "a bot-blocked entry whose check URL ALSO fails lands in dead"
+    (let [both-fail {:cite/id :synth/bot-blocked-both-fail
+                     :cite/url "https://example.org/walled-portal"
+                     :method "GET"
+                     :class :4xx
+                     :status 403
+                     :bot-blocked true
+                     :check-url "https://example.org/api/down?format=json"
+                     :check-method "HEAD"
+                     :check-status 503
+                     :why (str "HTTP 403" "; check-url "
+                               "https://example.org/api/down?format=json"
+                               " HTTP 503")}]
+      (is (dead? both-fail))
+      (is (not (bot-blocked-verified? both-fail)))
+      (testing "both causes are named"
+        (is (str/includes? (:why both-fail) "HTTP 403"))
+        (is (str/includes? (:why both-fail) "HTTP 503"))))))
+
+(deftest receipt-older-than-7-days-is-stale
+  (let [path "test/fixtures/citation-status/stale_receipt.edn"]
+    (testing "fixture exists and parses"
+      (is (exists? path))
+      (is (map? (read-edn path))))
+    (let [receipt (read-edn path)]
+      (testing "staleness is about age, not status: every row here is 2xx"
+        (is (seq (:receipt/entries receipt)))
+        (doseq [row (:receipt/entries receipt)]
+          (is (= :2xx (:class row)))))
+      (testing "weeks old is stale"
+        (is (stale? (:receipt/date receipt) "2026-11-23")))
+      (testing "same-day run is fresh"
+        (is (not (stale? "2026-11-23" "2026-11-23"))))
+      (testing "boundary: 7 days is fresh, 8 days is stale"
+        (is (not (stale? "2026-11-16" "2026-11-23")))
+        (is (stale? "2026-11-15" "2026-11-23"))))))
+
+;; -- pinned current behavior ---------------------------------------------------
+;;
+;; Timeless assertions over committed bytes: the week the bot-blocked mark
+;; landed, an undistinguished primary 403 read as dead (2026-11-21, with
+;; `:why` and no `:via-check-url`), and once marked and verified via its
+;; check URL it reads as verified (2026-11-23). If a future edit drops the
+;; mark or the check URL, the row slides back into dead -- and this fails.
+
+(defn- receipt-entry [receipt-path cite-id]
+  (let [receipt (read-edn receipt-path)]
+    (is (map? receipt) (str receipt-path " must read as a map"))
+    (is (= (:receipt/date receipt)
+           (str/replace (last (str/split receipt-path #"/")) #"\.edn$" ""))
+        (str receipt-path " filename must match its :receipt/date"))
+    (let [by-id (into {} (map (juxt :cite/id identity)
+                              (:receipt/entries receipt)))]
+      (is (contains? by-id cite-id)
+          (str cite-id " must be present in " receipt-path))
+      {:receipt receipt :entry (get by-id cite-id)})))
+
+(deftest real-rows-keep-their-verdict-shape
+  (testing "before the mark: primary 403 with :why reads as dead"
+    (let [{:keys [entry]} (receipt-entry "receipts/2026-11-21.edn"
+                                         :worldbank/data-portal)]
+      (is (= 403 (:status entry)))
+      (is (nil? (:bot-blocked entry)))
+      (is (dead? entry))
+      (is (not (bot-blocked-verified? entry)))))
+  (testing "after the mark: same primary 403 verified via check URL"
+    (let [{:keys [entry]} (receipt-entry "receipts/2026-11-23.edn"
+                                         :worldbank/data-portal)]
+      (is (= 403 (:status entry)))
+      (is (bot-blocked-verified? entry))
+      (is (not (dead? entry)))))
+  (testing "receipt totals still add up over entries"
+    (doseq [path ["receipts/2026-11-21.edn" "receipts/2026-11-23.edn"]]
+      (let [{:keys [receipt]} (receipt-entry path :worldbank/home)
+            totals (:receipt/totals receipt)
+            entries (:receipt/entries receipt)]
+        (is (= (count entries) (:receipt/catalog-entries receipt))
+            (str path " entries must match :receipt/catalog-entries"))
+        (is (= (count entries) (apply + (vals totals)))
+            (str path " totals must sum to the entry count"))
+        (is (= (:receipt/bot-blocked receipt 0)
+               (count (filter :bot-blocked entries)))
+            (str path " :receipt/bot-blocked must match marked rows"))))))
