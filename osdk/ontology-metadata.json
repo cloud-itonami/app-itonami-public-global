@@ -2,7 +2,7 @@
   "actionTypes": {
     "backfill-flow-year": {
       "apiName": "backfill-flow-year",
-      "description": "Creates or updates a flow record for a specified year, recalculating confidence score and volume estimates.",
+      "description": "Backfills missing flow records for a specified year by inferring volumes from adjacent years and regional statistics.",
       "displayName": "Backfill Flow Year",
       "operations": [
         {
@@ -11,12 +11,21 @@
         }
       ],
       "parameters": {
-        "confidenceScore": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "confidence": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "ConfidenceScore",
+          "displayName": "Confidence",
           "required": false,
           "typeClasses": []
         },
@@ -73,15 +82,6 @@
               }
             }
           }
-        },
-        "flowVolume": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "FlowVolume",
-          "required": true,
-          "typeClasses": []
         },
         "flowYear": {
           "dataType": {
@@ -127,6 +127,42 @@
             }
           }
         },
+        "isVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsVerified",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sinkRegion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SinkRegion",
+          "required": true,
+          "typeClasses": []
+        },
         "sourceRegion": {
           "dataType": {
             "type": "string"
@@ -134,15 +170,6 @@
           "description": "",
           "displayName": "SourceRegion",
           "required": true,
-          "typeClasses": []
-        },
-        "targetRegion": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TargetRegion",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -162,6 +189,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "volume": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Volume",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.backfill-flow-year",
@@ -169,7 +205,7 @@
     },
     "promote-milestone": {
       "apiName": "promote-milestone",
-      "description": "Marks a milestone as completed and advances the completion ratio to 1.0, updating the target date tracking.",
+      "description": "Advances a milestone from pending or in-progress to completed, recording the completion timestamp.",
       "displayName": "Promote Milestone",
       "operations": [
         {
@@ -178,13 +214,22 @@
         }
       ],
       "parameters": {
-        "completionRatio": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CompletionRatio",
+          "displayName": "CanonicalTargetId",
           "required": false,
+          "typeClasses": []
+        },
+        "completionDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletionDate",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -276,13 +321,13 @@
             }
           }
         },
-        "isCompleted": {
+        "isBlocked": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsCompleted",
-          "required": true,
+          "displayName": "IsBlocked",
+          "required": false,
           "typeClasses": []
         },
         "milestoneName": {
@@ -292,6 +337,42 @@
           "description": "",
           "displayName": "MilestoneName",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "priority": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "Priority",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": false,
           "typeClasses": []
         },
         "targetDate": {
@@ -320,15 +401,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "waveNumber": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "WaveNumber",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.promote-milestone",
@@ -336,7 +408,7 @@
     },
     "refresh-resource-stats": {
       "apiName": "refresh-resource-stats",
-      "description": "Triggers a data pipeline refresh to update annual volume, depletion status, and last-updated timestamp for the resource record.",
+      "description": "Recalculates estimated reserve and depletion status for a resource record based on the latest flow data.",
       "displayName": "Refresh Resource Statistics",
       "operations": [
         {
@@ -345,13 +417,13 @@
         }
       ],
       "parameters": {
-        "annualVolume": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AnnualVolume",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -361,6 +433,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "discoveryYear": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "DiscoveryYear",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -379,6 +460,15 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
+          "typeClasses": []
+        },
+        "estimatedReserve": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "EstimatedReserve",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -443,21 +533,39 @@
             }
           }
         },
-        "isDepleting": {
+        "isDepleted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsDepleting",
+          "displayName": "IsDepleted",
           "required": false,
           "typeClasses": []
         },
-        "lastUpdated": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastUpdated",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "regionCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RegionCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +611,7 @@
     },
     "revise-system-model": {
       "apiName": "revise-system-model",
-      "description": "Increments the feedback loop count, toggles dynamic mode, and stamps the last-revised timestamp for the system model.",
+      "description": "Creates a new version of a system model by updating feedback loops, stocks, and flows while preserving the prior version.",
       "displayName": "Revise System Model",
       "operations": [
         {
@@ -512,6 +620,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -610,31 +727,13 @@
             }
           }
         },
-        "isDynamic": {
+        "isArchived": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsDynamic",
+          "displayName": "IsArchived",
           "required": false,
-          "typeClasses": []
-        },
-        "lastRevised": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastRevised",
-          "required": false,
-          "typeClasses": []
-        },
-        "modelDescription": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ModelDescription",
-          "required": true,
           "typeClasses": []
         },
         "modelName": {
@@ -644,6 +743,51 @@
           "description": "",
           "displayName": "ModelName",
           "required": true,
+          "typeClasses": []
+        },
+        "modelVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ModelVersion",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revisionDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RevisionDate",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalStock": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TotalStock",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +814,7 @@
     },
     "verify-citation-status": {
       "apiName": "verify-citation-status",
-      "description": "Re-runs automated citation verification against the source URL and updates the verification status, attempt count, and isVerified flag.",
+      "description": "Re-fetches the cited source URL, compares the digest hash, and updates the verification status accordingly.",
       "displayName": "Verify Citation Status",
       "operations": [
         {
@@ -679,13 +823,13 @@
         }
       ],
       "parameters": {
-        "citationStatus": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CitationStatus",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -695,6 +839,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "digestHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DigestHash",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -786,12 +939,39 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "receiptDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "ReceiptDate",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "retrievedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RetrievedAt",
           "required": true,
           "typeClasses": []
         },
@@ -822,13 +1002,13 @@
           "required": true,
           "typeClasses": []
         },
-        "verificationAttemptCount": {
+        "verificationStatus": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "VerificationAttemptCount",
-          "required": false,
+          "displayName": "VerificationStatus",
+          "required": true,
           "typeClasses": []
         }
       },
@@ -838,117 +1018,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-public-global under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CitationReceipt": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,21 +1129,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "citationReceipts",
+          "apiName": "citedFlow",
           "cardinality": "ONE",
-          "displayName": "citationReceipts",
+          "displayName": "citedFlow",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ResourceFlow.flow-has-citation.CitationReceipt",
+          "linkTypeRid": "ri.ResourceFlow.citation-receipt-for-flow.CitationReceipt",
           "objectTypeApiName": "ResourceFlow",
           "status": "ACTIVE"
         },
         {
-          "apiName": "trackedReceipts",
+          "apiName": "citedRecord",
           "cardinality": "ONE",
-          "displayName": "trackedReceipts",
+          "displayName": "citedRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MilestoneRecord.milestone-tracks-receipt.CitationReceipt",
-          "objectTypeApiName": "MilestoneRecord",
+          "linkTypeRid": "ri.ResourceRecord.citation-receipt-for-record.CitationReceipt",
+          "objectTypeApiName": "ResourceRecord",
           "status": "ACTIVE"
         }
       ],
@@ -979,7 +1151,7 @@
         "aliases": [],
         "apiName": "CitationReceipt",
         "datasources": [],
-        "description": "A dated receipt documenting citation verification status for a resource or flow record, including provenance and integrity checks.",
+        "description": "A provenance receipt linking a data point or flow to an external source, with verification status.",
         "displayName": "Citation Receipt",
         "icon": {
           "color": "#2D72D2",
@@ -989,12 +1161,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "citationStatus": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CitationStatus",
-            "rid": "ri.CitationReceipt.citationStatus",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CitationReceipt.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1007,6 +1179,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.CitationReceipt.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "digestHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DigestHash",
+            "rid": "ri.CitationReceipt.digestHash",
             "status": {
               "type": "active"
             },
@@ -1073,12 +1257,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CitationReceipt.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "receiptDate": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "ReceiptDate",
             "rid": "ri.CitationReceipt.receiptDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CitationReceipt.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "retrievedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RetrievedAt",
+            "rid": "ri.CitationReceipt.retrievedAt",
             "status": {
               "type": "active"
             },
@@ -1121,12 +1341,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "verificationAttemptCount": {
+          "verificationStatus": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "VerificationAttemptCount",
-            "rid": "ri.CitationReceipt.verificationAttemptCount",
+            "displayName": "VerificationStatus",
+            "rid": "ri.CitationReceipt.verificationStatus",
             "status": {
               "type": "active"
             },
@@ -1143,7 +1363,7 @@
     "MilestoneRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1152,11 +1372,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "milestoneRecord",
+          "apiName": "trackedModels",
           "cardinality": "MANY",
-          "displayName": "milestoneRecord",
-          "linkTypeRid": "ri.MilestoneRecord.milestone-tracks-receipt.CitationReceipt",
-          "objectTypeApiName": "CitationReceipt",
+          "displayName": "trackedModels",
+          "linkTypeRid": "ri.MilestoneRecord.milestone-tracks-model.SystemModel",
+          "objectTypeApiName": "SystemModel",
           "status": "ACTIVE"
         }
       ],
@@ -1164,7 +1384,7 @@
         "aliases": [],
         "apiName": "MilestoneRecord",
         "datasources": [],
-        "description": "A scheduled milestone or checkpoint tracked in the project scheduler, representing a deliverable or verification gate.",
+        "description": "A tracked milestone in the project lifecycle, used for scheduler and governance tracking.",
         "displayName": "Milestone Record",
         "icon": {
           "color": "#2D72D2",
@@ -1174,12 +1394,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "completionRatio": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "CompletionRatio",
-            "rid": "ri.MilestoneRecord.completionRatio",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MilestoneRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completionDate": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletionDate",
+            "rid": "ri.MilestoneRecord.completionDate",
             "status": {
               "type": "active"
             },
@@ -1246,12 +1478,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCompleted": {
+          "isBlocked": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsCompleted",
-            "rid": "ri.MilestoneRecord.isCompleted",
+            "displayName": "IsBlocked",
+            "rid": "ri.MilestoneRecord.isBlocked",
             "status": {
               "type": "active"
             },
@@ -1264,6 +1496,54 @@
             },
             "displayName": "MilestoneName",
             "rid": "ri.MilestoneRecord.milestoneName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MilestoneRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "priority": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "Priority",
+            "rid": "ri.MilestoneRecord.priority",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MilestoneRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.MilestoneRecord.status",
             "status": {
               "type": "active"
             },
@@ -1305,18 +1585,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "waveNumber": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "WaveNumber",
-            "rid": "ri.MilestoneRecord.waveNumber",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.MilestoneRecord",
@@ -1328,7 +1596,7 @@
     "ResourceFlow": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1337,19 +1605,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "flowRecords",
+          "apiName": "parentResource",
           "cardinality": "ONE",
-          "displayName": "flowRecords",
+          "displayName": "parentResource",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ResourceRecord.resource-has-flow.ResourceFlow",
+          "linkTypeRid": "ri.ResourceRecord.resource-flow-for-record.ResourceFlow",
           "objectTypeApiName": "ResourceRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "flowRecord",
+          "apiName": "citationReceipts",
           "cardinality": "MANY",
-          "displayName": "flowRecord",
-          "linkTypeRid": "ri.ResourceFlow.flow-has-citation.CitationReceipt",
+          "displayName": "citationReceipts",
+          "linkTypeRid": "ri.ResourceFlow.citation-receipt-for-flow.CitationReceipt",
           "objectTypeApiName": "CitationReceipt",
           "status": "ACTIVE"
         }
@@ -1358,7 +1626,7 @@
         "aliases": [],
         "apiName": "ResourceFlow",
         "datasources": [],
-        "description": "A time-series flow record connecting a resource to a region or downstream consumer, used for graph rendering and timeline analysis.",
+        "description": "A time-series flow record connecting a resource to a region and year, used for visualization and trend analysis.",
         "displayName": "Resource Flow",
         "icon": {
           "color": "#2D72D2",
@@ -1368,12 +1636,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "confidenceScore": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ResourceFlow.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "confidence": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "ConfidenceScore",
-            "rid": "ri.ResourceFlow.confidenceScore",
+            "displayName": "Confidence",
+            "rid": "ri.ResourceFlow.confidence",
             "status": {
               "type": "active"
             },
@@ -1428,18 +1708,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "flowVolume": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "FlowVolume",
-            "rid": "ri.ResourceFlow.flowVolume",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "flowYear": {
             "dataType": {
               "type": "integer"
@@ -1464,24 +1732,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceRegion": {
+          "isVerified": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "SourceRegion",
-            "rid": "ri.ResourceFlow.sourceRegion",
+            "displayName": "IsVerified",
+            "rid": "ri.ResourceFlow.isVerified",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetRegion": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetRegion",
-            "rid": "ri.ResourceFlow.targetRegion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ResourceFlow.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ResourceFlow.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sinkRegion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SinkRegion",
+            "rid": "ri.ResourceFlow.sinkRegion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceRegion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceRegion",
+            "rid": "ri.ResourceFlow.sourceRegion",
             "status": {
               "type": "active"
             },
@@ -1511,6 +1815,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "volume": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Volume",
+            "rid": "ri.ResourceFlow.volume",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ResourceFlow",
@@ -1522,7 +1838,7 @@
     "ResourceRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1531,28 +1847,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "resourceRecord",
+          "apiName": "flowRecords",
           "cardinality": "MANY",
-          "displayName": "resourceRecord",
-          "linkTypeRid": "ri.ResourceRecord.resource-has-flow.ResourceFlow",
+          "displayName": "flowRecords",
+          "linkTypeRid": "ri.ResourceRecord.resource-flow-for-record.ResourceFlow",
           "objectTypeApiName": "ResourceFlow",
           "status": "ACTIVE"
         },
         {
-          "apiName": "coveredResources",
+          "apiName": "governingModel",
           "cardinality": "ONE",
-          "displayName": "coveredResources",
+          "displayName": "governingModel",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.SystemModel.system-model-covers-resource.ResourceRecord",
           "objectTypeApiName": "SystemModel",
           "status": "ACTIVE"
         },
         {
-          "apiName": "resourceRecordViaResourceRecordInSystem",
+          "apiName": "citationReceipts",
           "cardinality": "MANY",
-          "displayName": "resourceRecordViaResourceRecordInSystem",
-          "linkTypeRid": "ri.ResourceRecord.resource-record-in-system.SystemModel",
-          "objectTypeApiName": "SystemModel",
+          "displayName": "citationReceipts",
+          "linkTypeRid": "ri.ResourceRecord.citation-receipt-for-record.CitationReceipt",
+          "objectTypeApiName": "CitationReceipt",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.global-resource-flow-to-repository-anchor.ResourceRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.global-resource-flow-to-canonical-parent.ResourceRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1560,7 +1894,7 @@
         "aliases": [],
         "apiName": "ResourceRecord",
         "datasources": [],
-        "description": "A tracked global resource entity with metadata, classification, and regional distribution statistics.",
+        "description": "A globally catalogued natural or synthetic resource tracked across regions and years.",
         "displayName": "Resource Record",
         "icon": {
           "color": "#2D72D2",
@@ -1570,12 +1904,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "annualVolume": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AnnualVolume",
-            "rid": "ri.ResourceRecord.annualVolume",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ResourceRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1588,6 +1922,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.ResourceRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "discoveryYear": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "DiscoveryYear",
+            "rid": "ri.ResourceRecord.discoveryYear",
             "status": {
               "type": "active"
             },
@@ -1618,6 +1964,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "estimatedReserve": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "EstimatedReserve",
+            "rid": "ri.ResourceRecord.estimatedReserve",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1642,24 +2000,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDepleting": {
+          "isDepleted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsDepleting",
-            "rid": "ri.ResourceRecord.isDepleting",
+            "displayName": "IsDepleted",
+            "rid": "ri.ResourceRecord.isDepleted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdated": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastUpdated",
-            "rid": "ri.ResourceRecord.lastUpdated",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ResourceRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "regionCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RegionCode",
+            "rid": "ri.ResourceRecord.regionCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ResourceRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1724,7 +2106,7 @@
     "SystemModel": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1733,20 +2115,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "systemModel",
+          "apiName": "coveredResources",
           "cardinality": "MANY",
-          "displayName": "systemModel",
+          "displayName": "coveredResources",
           "linkTypeRid": "ri.SystemModel.system-model-covers-resource.ResourceRecord",
           "objectTypeApiName": "ResourceRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "systemModels",
+          "apiName": "trackingMilestone",
           "cardinality": "ONE",
-          "displayName": "systemModels",
+          "displayName": "trackingMilestone",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ResourceRecord.resource-record-in-system.SystemModel",
-          "objectTypeApiName": "ResourceRecord",
+          "linkTypeRid": "ri.MilestoneRecord.milestone-tracks-model.SystemModel",
+          "objectTypeApiName": "MilestoneRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1754,7 +2136,7 @@
         "aliases": [],
         "apiName": "SystemModel",
         "datasources": [],
-        "description": "A systems-thinking model that captures feedback loops, stock-and-flow structures, and causal relationships within a resource domain.",
+        "description": "A systems-thinking model that captures feedback loops, stocks, and flows within a resource domain.",
         "displayName": "System Model",
         "icon": {
           "color": "#2D72D2",
@@ -1764,6 +2146,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SystemModel.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1836,36 +2230,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDynamic": {
+          "isArchived": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsDynamic",
-            "rid": "ri.SystemModel.isDynamic",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastRevised": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastRevised",
-            "rid": "ri.SystemModel.lastRevised",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "modelDescription": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ModelDescription",
-            "rid": "ri.SystemModel.modelDescription",
+            "displayName": "IsArchived",
+            "rid": "ri.SystemModel.isArchived",
             "status": {
               "type": "active"
             },
@@ -1878,6 +2248,66 @@
             },
             "displayName": "ModelName",
             "rid": "ri.SystemModel.modelName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "modelVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ModelVersion",
+            "rid": "ri.SystemModel.modelVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SystemModel.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SystemModel.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "revisionDate": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RevisionDate",
+            "rid": "ri.SystemModel.revisionDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalStock": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TotalStock",
+            "rid": "ri.SystemModel.totalStock",
             "status": {
               "type": "active"
             },
@@ -1914,54 +2344,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "globalResourceFlowGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "globalResourceFlowGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.global-resource-flow-to-repository-anchor.ResourceRecord",
+          "objectTypeApiName": "ResourceRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "globalResourceFlowDomainItems",
+          "cardinality": "MANY",
+          "displayName": "globalResourceFlowDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.global-resource-flow-to-canonical-parent.ResourceRecord",
+          "objectTypeApiName": "ResourceRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiPublicGlobal",
-    "description": "Ontology for tracking, visualizing, and analyzing worldwide resource flows, citation integrity, and systems-thinking models across the Global Resource Flow Intelligence Platform.",
+    "description": "Ontology for aggregating worldwide resource statistics, inferring time-series flows, and governing system-model revisions with citation-backed provenance.",
     "displayName": "Global Resource Flow Intelligence",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-public-global-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

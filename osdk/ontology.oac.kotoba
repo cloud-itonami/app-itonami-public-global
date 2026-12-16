@@ -6,58 +6,60 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-public-global")
   (:iri-base "https://itonami.cloud/ns/global-resource-flow#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :global-resource-flow/ResourceRecord
     (:extends [:kotoba/Resource])
-    (:implements [:global-resource-flow/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :global-resource-flow/entityId)
-    (:required [:global-resource-flow/entityId :global-resource-flow/resourceName :global-resource-flow/resourceCategory :global-resource-flow/annualVolume :global-resource-flow/isDepleting :global-resource-flow/lastUpdated])
-    (:invariant "Every ResourceFlow must have at least one CitationReceipt with isVerified equal to true before it can be included in graph rendering or time")
-    (:meaning "Invariant enforcer for citation-backed resource flows"))
+    (:required [:global-resource-flow/entityId :global-resource-flow/resourceName :global-resource-flow/resourceCategory :global-resource-flow/regionCode :global-resource-flow/discoveryYear :global-resource-flow/estimatedReserve :global-resource-flow/isDepleted])
+    (:invariant "volume >= 0.0 && confidence >= 0.0 && confidence <= 1.0 && flowYear >= discoveryYear")
+    (:meaning "Enforces that flow volume and confidence values remain within valid bounds and that flowYear falls within the catalogued discovery range."))
 
   (class :global-resource-flow/ResourceFlow
     (:extends [:kotoba/Resource])
-    (:implements [:global-resource-flow/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :global-resource-flow/entityId)
-    (:required [:global-resource-flow/entityId :global-resource-flow/flowVolume :global-resource-flow/flowYear :global-resource-flow/sourceRegion :global-resource-flow/targetRegion :global-resource-flow/confidenceScore])
-    (:invariant "A ResourceRecord with isDepleting set to true must have annualVolume greater than zero and lastUpdated within the current calendar year.")
-    (:meaning "Validation gate for resource depletion classification"))
-
-  (class :global-resource-flow/CitationReceipt
-    (:extends [:kotoba/Resource])
-    (:implements [:global-resource-flow/DomainGovernedArtifact])
-    (:primary-key :global-resource-flow/entityId)
-    (:required [:global-resource-flow/entityId :global-resource-flow/receiptDate :global-resource-flow/citationStatus :global-resource-flow/sourceUrl :global-resource-flow/isVerified :global-resource-flow/verificationAttemptCount])
-    (:invariant "A SystemModel with feedbackLoopCount greater than zero must have isDynamic set to true and must cover at least one ResourceRecord via the re")
-    (:meaning "Structural coherence check for systems-thinking models"))
+    (:required [:global-resource-flow/entityId :global-resource-flow/flowYear :global-resource-flow/sourceRegion :global-resource-flow/sinkRegion :global-resource-flow/volume :global-resource-flow/confidence :global-resource-flow/isVerified])
+    (:invariant "isVerified == true && (now - retrievedAt) < 90d")
+    (:meaning "Guarantees that citation receipts are not considered verified if they exceed the staleness threshold."))
 
   (class :global-resource-flow/SystemModel
     (:extends [:kotoba/Resource])
-    (:implements [:global-resource-flow/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :global-resource-flow/entityId)
-    (:required [:global-resource-flow/entityId :global-resource-flow/modelName :global-resource-flow/modelDescription :global-resource-flow/feedbackLoopCount :global-resource-flow/isDynamic :global-resource-flow/lastRevised])
-    (:invariant "A MilestoneRecord with waveNumber equal to 1 must have a targetDate that precedes any MilestoneRecord with waveNumber equal to 2.")
-    (:meaning "Scheduling alignment constraint"))
+    (:required [:global-resource-flow/entityId :global-resource-flow/modelName :global-resource-flow/modelVersion :global-resource-flow/feedbackLoopCount :global-resource-flow/totalStock :global-resource-flow/isArchived :global-resource-flow/revisionDate])
+    (:invariant "isArchived == false && revisionDate > priorRevisionDate")
+    (:meaning "Ensures that model versions are strictly increasing and that archived models cannot be revised."))
 
   (class :global-resource-flow/MilestoneRecord
     (:extends [:kotoba/Resource])
-    (:implements [:global-resource-flow/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :global-resource-flow/entityId)
-    (:required [:global-resource-flow/entityId :global-resource-flow/milestoneName :global-resource-flow/targetDate :global-resource-flow/isCompleted :global-resource-flow/completionRatio :global-resource-flow/waveNumber])
-    (:invariant "A CitationReceipt with citationStatus equal to stale_receipt must have a receiptDate older than 90 days from the current timestamp.")
-    (:meaning "Temporal validity rule for citation receipts"))
+    (:required [:global-resource-flow/entityId :global-resource-flow/milestoneName :global-resource-flow/targetDate :global-resource-flow/completionDate :global-resource-flow/status :global-resource-flow/priority :global-resource-flow/isBlocked])
+    (:invariant "status != 'completed' || isBlocked == false")
+    (:meaning "Prevents a milestone from being promoted to completed while it is in a blocked state."))
 
-  (relation :global-resource-flow/resourceHasFlow
+  (class :global-resource-flow/CitationReceipt
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :global-resource-flow/entityId)
+    (:required [:global-resource-flow/entityId :global-resource-flow/sourceUrl :global-resource-flow/retrievedAt :global-resource-flow/verificationStatus :global-resource-flow/digestHash :global-resource-flow/isVerified :global-resource-flow/receiptDate])
+    (:invariant "isDepleted == true || estimatedReserve > 0.0")
+    (:meaning "Validates that a resource marked as depleted has a reserve below the depletion threshold."))
+
+  (relation :global-resource-flow/resourceFlowForRecord
     (:from :global-resource-flow/ResourceRecord)
     (:to :global-resource-flow/ResourceFlow)
-    (:foreign-key :global-resource-flow/entityId))
-
-  (relation :global-resource-flow/flowHasCitation
-    (:from :global-resource-flow/ResourceFlow)
-    (:to :global-resource-flow/CitationReceipt)
     (:foreign-key :global-resource-flow/entityId))
 
   (relation :global-resource-flow/systemModelCoversResource
@@ -65,44 +67,61 @@
     (:to :global-resource-flow/ResourceRecord)
     (:foreign-key :global-resource-flow/entityId))
 
-  (relation :global-resource-flow/milestoneTracksReceipt
+  (relation :global-resource-flow/milestoneTracksModel
     (:from :global-resource-flow/MilestoneRecord)
-    (:to :global-resource-flow/CitationReceipt)
-    (:foreign-key :global-resource-flow/entityId))
-
-  (relation :global-resource-flow/resourceRecordInSystem
-    (:from :global-resource-flow/ResourceRecord)
     (:to :global-resource-flow/SystemModel)
     (:foreign-key :global-resource-flow/entityId))
 
-  (action :global-resource-flow/verify-citation-status
-    (:target :global-resource-flow/CitationReceipt)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Re-runs automated citation verification against the source URL and updates the verification status, attempt count, and isVerified flag."))
+  (relation :global-resource-flow/citationReceiptForFlow
+    (:from :global-resource-flow/ResourceFlow)
+    (:to :global-resource-flow/CitationReceipt)
+    (:foreign-key :global-resource-flow/entityId))
 
-  (action :global-resource-flow/refresh-resource-stats
-    (:target :global-resource-flow/ResourceRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Triggers a data pipeline refresh to update annual volume, depletion status, and last-updated timestamp for the resource record."))
+  (relation :global-resource-flow/citationReceiptForRecord
+    (:from :global-resource-flow/ResourceRecord)
+    (:to :global-resource-flow/CitationReceipt)
+    (:foreign-key :global-resource-flow/entityId))
 
-  (action :global-resource-flow/promote-milestone
-    (:target :global-resource-flow/MilestoneRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a milestone as completed and advances the completion ratio to 1.0, updating the target date tracking."))
+  (cross-relation :global-resource-flow/globalResourceFlowToRepositoryAnchor
+    (:from :global-resource-flow/ResourceRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :global-resource-flow/repositoryAnchorId))
 
-  (action :global-resource-flow/revise-system-model
-    (:target :global-resource-flow/SystemModel)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Increments the feedback loop count, toggles dynamic mode, and stamps the last-revised timestamp for the system model."))
+  (cross-relation :global-resource-flow/globalResourceFlowToCanonicalParent
+    (:from :global-resource-flow/ResourceRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :global-resource-flow/canonicalTargetId))
 
   (action :global-resource-flow/backfill-flow-year
     (:target :global-resource-flow/ResourceFlow)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates or updates a flow record for a specified year, recalculating confidence score and volume estimates."))
+    (:meaning "Backfills missing flow records for a specified year by inferring volumes from adjacent years and regional statistics."))
+
+  (action :global-resource-flow/promote-milestone
+    (:target :global-resource-flow/MilestoneRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances a milestone from pending or in-progress to completed, recording the completion timestamp."))
+
+  (action :global-resource-flow/refresh-resource-stats
+    (:target :global-resource-flow/ResourceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Recalculates estimated reserve and depletion status for a resource record based on the latest flow data."))
+
+  (action :global-resource-flow/revise-system-model
+    (:target :global-resource-flow/SystemModel)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new version of a system model by updating feedback loops, stocks, and flows while preserving the prior version."))
+
+  (action :global-resource-flow/verify-citation-status
+    (:target :global-resource-flow/CitationReceipt)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-fetches the cited source URL, compares the digest hash, and updates the verification status accordingly."))
 
 )

@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ResourceFlow } from './ResourceFlow.js';
-import type { MilestoneRecord } from './MilestoneRecord.js';
+import type { ResourceRecord } from './ResourceRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +18,47 @@ import type {
 
 export namespace CitationReceipt {
   export type PropertyKeys =
-    | 'citationStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'digestHash'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
+    | 'ontologyVerificationState'
     | 'receiptDate'
+    | 'repositoryAnchorId'
+    | 'retrievedAt'
     | 'sourceUrl'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationAttemptCount';
+    | 'verificationStatus';
 
   export interface Links {
-    readonly citationReceipts: $SingleLinkAccessor<ResourceFlow>;
-    readonly trackedReceipts: $SingleLinkAccessor<MilestoneRecord>;
+    readonly citedFlow: $SingleLinkAccessor<ResourceFlow>;
+    readonly citedRecord: $SingleLinkAccessor<ResourceRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CitationStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly citationStatus: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DigestHash'
+     */
+    readonly digestHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +92,27 @@ export namespace CitationReceipt {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ReceiptDate'
      */
     readonly receiptDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RetrievedAt'
+     */
+    readonly retrievedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -106,9 +134,9 @@ export namespace CitationReceipt {
     /**
      *   property status: active
      *
-     *   display name: 'VerificationAttemptCount'
+     *   display name: 'VerificationStatus'
      */
-    readonly verificationAttemptCount: $PropType['integer'] | undefined;
+    readonly verificationStatus: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +167,7 @@ export interface CitationReceipt extends $ObjectTypeDefinition {
     strictProps: CitationReceipt.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CitationReceipt';
-    description: 'A dated receipt documenting citation verification status for a resource or flow record, including provenance and integrity checks.';
+    description: 'A provenance receipt linking a data point or flow to an external source, with verification status.';
     displayName: 'Citation Receipt';
     icon: {
       type: 'blueprint';
@@ -148,14 +176,14 @@ export interface CitationReceipt extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      citationReceipts: $ObjectMetadata.Link<ResourceFlow, false>;
-      trackedReceipts: $ObjectMetadata.Link<MilestoneRecord, false>;
+      citedFlow: $ObjectMetadata.Link<ResourceFlow, false>;
+      citedRecord: $ObjectMetadata.Link<ResourceRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +192,21 @@ export interface CitationReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CitationStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      citationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DigestHash'
+       */
+      digestHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +240,27 @@ export interface CitationReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ReceiptDate'
        */
       receiptDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RetrievedAt'
+       */
+      retrievedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,9 +282,9 @@ export interface CitationReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerificationAttemptCount'
+       *   display name: 'VerificationStatus'
        */
-      verificationAttemptCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      verificationStatus: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.CitationReceipt';
     status: 'ACTIVE';

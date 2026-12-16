@@ -18,31 +18,41 @@ import type {
 
 export namespace ResourceFlow {
   export type PropertyKeys =
-    | 'confidenceScore'
+    | 'canonicalTargetId'
+    | 'confidence'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'flowVolume'
     | 'flowYear'
     | 'governanceStatus'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sinkRegion'
     | 'sourceRegion'
-    | 'targetRegion'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'volume';
 
   export interface Links {
-    readonly flowRecord: CitationReceipt.ObjectSet;
-    readonly flowRecords: $SingleLinkAccessor<ResourceRecord>;
+    readonly citationReceipts: CitationReceipt.ObjectSet;
+    readonly parentResource: $SingleLinkAccessor<ResourceRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidenceScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Confidence'
+     */
+    readonly confidence: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -70,12 +80,6 @@ export namespace ResourceFlow {
     /**
      *   property status: active
      *
-     *   display name: 'FlowVolume'
-     */
-    readonly flowVolume: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'FlowYear'
      */
     readonly flowYear: $PropType['integer'] | undefined;
@@ -88,15 +92,33 @@ export namespace ResourceFlow {
     /**
      *   property status: active
      *
-     *   display name: 'SourceRegion'
+     *   display name: 'IsVerified'
      */
-    readonly sourceRegion: $PropType['string'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetRegion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly targetRegion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SinkRegion'
+     */
+    readonly sinkRegion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceRegion'
+     */
+    readonly sourceRegion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +131,12 @@ export namespace ResourceFlow {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Volume'
+     */
+    readonly volume: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +167,7 @@ export interface ResourceFlow extends $ObjectTypeDefinition {
     strictProps: ResourceFlow.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ResourceFlow';
-    description: 'A time-series flow record connecting a resource to a region or downstream consumer, used for graph rendering and timeline analysis.';
+    description: 'A time-series flow record connecting a resource to a region and year, used for visualization and trend analysis.';
     displayName: 'Resource Flow';
     icon: {
       type: 'blueprint';
@@ -148,14 +176,14 @@ export interface ResourceFlow extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      flowRecord: $ObjectMetadata.Link<CitationReceipt, true>;
-      flowRecords: $ObjectMetadata.Link<ResourceRecord, false>;
+      citationReceipts: $ObjectMetadata.Link<CitationReceipt, true>;
+      parentResource: $ObjectMetadata.Link<ResourceRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +192,15 @@ export interface ResourceFlow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceScore'
+       *   display name: 'CanonicalTargetId'
        */
-      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Confidence'
+       */
+      confidence: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,12 +228,6 @@ export interface ResourceFlow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FlowVolume'
-       */
-      flowVolume: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'FlowYear'
        */
       flowYear: $PropertyDef<'integer', 'nullable', 'single'>;
@@ -212,15 +240,33 @@ export interface ResourceFlow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceRegion'
+       *   display name: 'IsVerified'
        */
-      sourceRegion: $PropertyDef<'string', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetRegion'
+       *   display name: 'OntologyVerificationState'
        */
-      targetRegion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SinkRegion'
+       */
+      sinkRegion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceRegion'
+       */
+      sourceRegion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,6 +279,12 @@ export interface ResourceFlow extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Volume'
+       */
+      volume: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.ResourceFlow';
     status: 'ACTIVE';

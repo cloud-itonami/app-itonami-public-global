@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ResourceRecord } from './ResourceRecord.js';
+import type { MilestoneRecord } from './MilestoneRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +18,35 @@ import type {
 
 export namespace SystemModel {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'feedbackLoopCount'
     | 'governanceStatus'
-    | 'isDynamic'
-    | 'lastRevised'
-    | 'modelDescription'
+    | 'isArchived'
     | 'modelName'
+    | 'modelVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revisionDate'
+    | 'totalStock'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly systemModel: ResourceRecord.ObjectSet;
-    readonly systemModels: $SingleLinkAccessor<ResourceRecord>;
+    readonly coveredResources: ResourceRecord.ObjectSet;
+    readonly trackingMilestone: $SingleLinkAccessor<MilestoneRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,27 +86,45 @@ export namespace SystemModel {
     /**
      *   property status: active
      *
-     *   display name: 'IsDynamic'
+     *   display name: 'IsArchived'
      */
-    readonly isDynamic: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastRevised'
-     */
-    readonly lastRevised: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ModelDescription'
-     */
-    readonly modelDescription: $PropType['string'] | undefined;
+    readonly isArchived: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ModelName'
      */
     readonly modelName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ModelVersion'
+     */
+    readonly modelVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevisionDate'
+     */
+    readonly revisionDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalStock'
+     */
+    readonly totalStock: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -138,7 +167,7 @@ export interface SystemModel extends $ObjectTypeDefinition {
     strictProps: SystemModel.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SystemModel';
-    description: 'A systems-thinking model that captures feedback loops, stock-and-flow structures, and causal relationships within a resource domain.';
+    description: 'A systems-thinking model that captures feedback loops, stocks, and flows within a resource domain.';
     displayName: 'System Model';
     icon: {
       type: 'blueprint';
@@ -147,19 +176,25 @@ export interface SystemModel extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      systemModel: $ObjectMetadata.Link<ResourceRecord, true>;
-      systemModels: $ObjectMetadata.Link<ResourceRecord, false>;
+      coveredResources: $ObjectMetadata.Link<ResourceRecord, true>;
+      trackingMilestone: $ObjectMetadata.Link<MilestoneRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,27 +234,45 @@ export interface SystemModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDynamic'
+       *   display name: 'IsArchived'
        */
-      isDynamic: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastRevised'
-       */
-      lastRevised: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ModelDescription'
-       */
-      modelDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      isArchived: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ModelName'
        */
       modelName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ModelVersion'
+       */
+      modelVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevisionDate'
+       */
+      revisionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalStock'
+       */
+      totalStock: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
