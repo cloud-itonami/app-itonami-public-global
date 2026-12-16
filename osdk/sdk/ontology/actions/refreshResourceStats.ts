@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace refreshResourceStats {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    annualVolume: {
-      displayName: 'AnnualVolume';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    discoveryYear: {
+      displayName: 'DiscoveryYear';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -35,6 +41,12 @@ export namespace refreshResourceStats {
       nullable: false;
       type: 'string';
     };
+    estimatedReserve: {
+      displayName: 'EstimatedReserve';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,17 +59,29 @@ export namespace refreshResourceStats {
       nullable: false;
       type: 'string';
     };
-    isDepleting: {
-      displayName: 'IsDepleting';
+    isDepleted: {
+      displayName: 'IsDepleted';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastUpdated: {
-      displayName: 'LastUpdated';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    regionCode: {
+      displayName: 'RegionCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     resourceCategory: {
       displayName: 'ResourceCategory';
@@ -86,24 +110,32 @@ export namespace refreshResourceStats {
   };
 
   /**
-   * Triggers a data pipeline refresh to update annual volume, depletion status, and last-updated timestamp for the resource record.
+   * Recalculates estimated reserve and depletion status for a resource record based on the latest flow data.
    */
   export interface Params {
-    readonly annualVolume: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly discoveryYear?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly estimatedReserve?: ActionParam.PrimitiveType<'double'> | null;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDepleting?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDepleted?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly regionCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly resourceCategory: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +149,7 @@ export namespace refreshResourceStats {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a data pipeline refresh to update annual volume, depletion status, and last-updated timestamp for the resource record.
+     * Recalculates estimated reserve and depletion status for a resource record based on the latest flow data.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: refreshResourceStats.Params,
@@ -132,20 +164,24 @@ export namespace refreshResourceStats {
 }
 
 /**
- * Triggers a data pipeline refresh to update annual volume, depletion status, and last-updated timestamp for the resource record.
+ * Recalculates estimated reserve and depletion status for a resource record based on the latest flow data.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} annualVolume
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} [discoveryYear]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"double">} [estimatedReserve]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDepleting]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isDepleted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} regionCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} resourceCategory
  * @param {ActionParam.PrimitiveType<"string">} resourceName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -154,7 +190,7 @@ export namespace refreshResourceStats {
 export interface refreshResourceStats extends ActionDefinition<refreshResourceStats.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'refreshResourceStats';
-    description: 'Triggers a data pipeline refresh to update annual volume, depletion status, and last-updated timestamp for the resource record.';
+    description: 'Recalculates estimated reserve and depletion status for a resource record based on the latest flow data.';
     displayName: 'Refresh Resource Statistics';
     modifiedEntities: {
       ResourceRecord: {

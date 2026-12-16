@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CitationReceipt } from './CitationReceipt.js';
+import type { SystemModel } from './SystemModel.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,40 @@ import type {
 
 export namespace MilestoneRecord {
   export type PropertyKeys =
-    | 'completionRatio'
+    | 'canonicalTargetId'
+    | 'completionDate'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCompleted'
+    | 'isBlocked'
     | 'milestoneName'
+    | 'ontologyVerificationState'
+    | 'priority'
+    | 'repositoryAnchorId'
+    | 'status'
     | 'targetDate'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'waveNumber';
+    | 'validationDigest';
 
   export interface Links {
-    readonly milestoneRecord: CitationReceipt.ObjectSet;
+    readonly trackedModels: SystemModel.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletionRatio'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completionRatio: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletionDate'
+     */
+    readonly completionDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +84,39 @@ export namespace MilestoneRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsCompleted'
+     *   display name: 'IsBlocked'
      */
-    readonly isCompleted: $PropType['boolean'] | undefined;
+    readonly isBlocked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'MilestoneName'
      */
     readonly milestoneName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Priority'
+     */
+    readonly priority: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +135,6 @@ export namespace MilestoneRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WaveNumber'
-     */
-    readonly waveNumber: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +165,7 @@ export interface MilestoneRecord extends $ObjectTypeDefinition {
     strictProps: MilestoneRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MilestoneRecord';
-    description: 'A scheduled milestone or checkpoint tracked in the project scheduler, representing a deliverable or verification gate.';
+    description: 'A tracked milestone in the project lifecycle, used for scheduler and governance tracking.';
     displayName: 'Milestone Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface MilestoneRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      milestoneRecord: $ObjectMetadata.Link<CitationReceipt, true>;
+      trackedModels: $ObjectMetadata.Link<SystemModel, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,15 @@ export interface MilestoneRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletionRatio'
+       *   display name: 'CanonicalTargetId'
        */
-      completionRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletionDate'
+       */
+      completionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +231,39 @@ export interface MilestoneRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCompleted'
+       *   display name: 'IsBlocked'
        */
-      isCompleted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isBlocked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'MilestoneName'
        */
       milestoneName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Priority'
+       */
+      priority: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +282,6 @@ export interface MilestoneRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WaveNumber'
-       */
-      waveNumber: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.MilestoneRecord';
     status: 'ACTIVE';

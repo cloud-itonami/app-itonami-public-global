@@ -3,6 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ResourceFlow } from './ResourceFlow.js';
 import type { SystemModel } from './SystemModel.js';
+import type { CitationReceipt } from './CitationReceipt.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,38 +21,50 @@ import type {
 
 export namespace ResourceRecord {
   export type PropertyKeys =
-    | 'annualVolume'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'discoveryYear'
     | 'egressPermitted'
     | 'entityId'
+    | 'estimatedReserve'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDepleting'
-    | 'lastUpdated'
+    | 'isDepleted'
+    | 'ontologyVerificationState'
+    | 'regionCode'
+    | 'repositoryAnchorId'
     | 'resourceCategory'
     | 'resourceName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredResources: $SingleLinkAccessor<SystemModel>;
-    readonly resourceRecord: ResourceFlow.ObjectSet;
-    readonly resourceRecordViaResourceRecordInSystem: SystemModel.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly citationReceipts: CitationReceipt.ObjectSet;
+    readonly flowRecords: ResourceFlow.ObjectSet;
+    readonly governingModel: $SingleLinkAccessor<SystemModel>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AnnualVolume'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly annualVolume: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DiscoveryYear'
+     */
+    readonly discoveryYear: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -65,6 +80,12 @@ export namespace ResourceRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EstimatedReserve'
+     */
+    readonly estimatedReserve: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -77,15 +98,27 @@ export namespace ResourceRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsDepleting'
+     *   display name: 'IsDepleted'
      */
-    readonly isDepleting: $PropType['boolean'] | undefined;
+    readonly isDepleted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegionCode'
+     */
+    readonly regionCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -140,7 +173,7 @@ export interface ResourceRecord extends $ObjectTypeDefinition {
     strictProps: ResourceRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ResourceRecord';
-    description: 'A tracked global resource entity with metadata, classification, and regional distribution statistics.';
+    description: 'A globally catalogued natural or synthetic resource tracked across regions and years.';
     displayName: 'Resource Record';
     icon: {
       type: 'blueprint';
@@ -149,15 +182,17 @@ export interface ResourceRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredResources: $ObjectMetadata.Link<SystemModel, false>;
-      resourceRecord: $ObjectMetadata.Link<ResourceFlow, true>;
-      resourceRecordViaResourceRecordInSystem: $ObjectMetadata.Link<SystemModel, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      citationReceipts: $ObjectMetadata.Link<CitationReceipt, true>;
+      flowRecords: $ObjectMetadata.Link<ResourceFlow, true>;
+      governingModel: $ObjectMetadata.Link<SystemModel, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -166,15 +201,21 @@ export interface ResourceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AnnualVolume'
+       *   display name: 'CanonicalTargetId'
        */
-      annualVolume: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DiscoveryYear'
+       */
+      discoveryYear: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,6 +231,12 @@ export interface ResourceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EstimatedReserve'
+       */
+      estimatedReserve: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -202,15 +249,27 @@ export interface ResourceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDepleting'
+       *   display name: 'IsDepleted'
        */
-      isDepleting: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDepleted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'OntologyVerificationState'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegionCode'
+       */
+      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

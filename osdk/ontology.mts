@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-public-global under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objResourceRecord = defineObject({
   apiName: "ResourceRecord",
   displayName: "Resource Record",
   pluralDisplayName: "Resource Records",
-  description: "A tracked global resource entity with metadata, classification, and regional distribution statistics.",
+  description: "A globally catalogued natural or synthetic resource tracked across regions and years.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,13 +136,17 @@ export const objResourceRecord = defineObject({
     entityId: str(),
     resourceName: str(),
     resourceCategory: str(),
-    annualVolume: dbl(),
-    isDepleting: bool(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    regionCode: str(),
+    discoveryYear: int(),
+    estimatedReserve: dbl(),
+    isDepleted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,45 +156,25 @@ export const objResourceFlow = defineObject({
   apiName: "ResourceFlow",
   displayName: "Resource Flow",
   pluralDisplayName: "Resource Flows",
-  description: "A time-series flow record connecting a resource to a region or downstream consumer, used for graph rendering and timeline analysis.",
+  description: "A time-series flow record connecting a resource to a region and year, used for visualization and trend analysis.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    flowVolume: dbl(),
     flowYear: int(),
     sourceRegion: str(),
-    targetRegion: str(),
-    confidenceScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCitationReceipt = defineObject({
-  apiName: "CitationReceipt",
-  displayName: "Citation Receipt",
-  pluralDisplayName: "Citation Receipts",
-  description: "A dated receipt documenting citation verification status for a resource or flow record, including provenance and integrity checks.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    receiptDate: ts(),
-    citationStatus: str(),
-    sourceUrl: str(),
+    sinkRegion: str(),
+    volume: dbl(),
+    confidence: dbl(),
     isVerified: bool(),
-    verificationAttemptCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +184,25 @@ export const objSystemModel = defineObject({
   apiName: "SystemModel",
   displayName: "System Model",
   pluralDisplayName: "System Models",
-  description: "A systems-thinking model that captures feedback loops, stock-and-flow structures, and causal relationships within a resource domain.",
+  description: "A systems-thinking model that captures feedback loops, stocks, and flows within a resource domain.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     modelName: str(),
-    modelDescription: str(),
+    modelVersion: str(),
     feedbackLoopCount: int(),
-    isDynamic: bool(),
-    lastRevised: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    totalStock: dbl(),
+    isArchived: bool(),
+    revisionDate: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,7 +212,7 @@ export const objMilestoneRecord = defineObject({
   apiName: "MilestoneRecord",
   displayName: "Milestone Record",
   pluralDisplayName: "Milestone Records",
-  description: "A scheduled milestone or checkpoint tracked in the project scheduler, representing a deliverable or verification gate.",
+  description: "A tracked milestone in the project lifecycle, used for scheduler and governance tracking.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -188,31 +220,54 @@ export const objMilestoneRecord = defineObject({
     entityId: str(),
     milestoneName: str(),
     targetDate: ts(),
-    isCompleted: bool(),
-    completionRatio: dbl(),
-    waveNumber: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    completionDate: ts(),
+    status: str(),
+    priority: int(),
+    isBlocked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkResourceHasFlow = defineLink({
-  apiName: "resourceHasFlow",
+export const objCitationReceipt = defineObject({
+  apiName: "CitationReceipt",
+  displayName: "Citation Receipt",
+  pluralDisplayName: "Citation Receipts",
+  description: "A provenance receipt linking a data point or flow to an external source, with verification status.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sourceUrl: str(),
+    retrievedAt: ts(),
+    verificationStatus: str(),
+    digestHash: str(),
+    isVerified: bool(),
+    receiptDate: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkResourceFlowForRecord = defineLink({
+  apiName: "resourceFlowForRecord",
   one: {
     object: objResourceRecord,
-    metadata: {
-      apiName: "resourceRecord",
-      displayName: "resourceRecord",
-      pluralDisplayName: "resourceRecord",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objResourceFlow,
     metadata: {
       apiName: "flowRecords",
       displayName: "flowRecords",
@@ -220,26 +275,12 @@ export const linkResourceHasFlow = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkFlowHasCitation = defineLink({
-  apiName: "flowHasCitation",
-  one: {
+  toMany: {
     object: objResourceFlow,
     metadata: {
-      apiName: "flowRecord",
-      displayName: "flowRecord",
-      pluralDisplayName: "flowRecord",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCitationReceipt,
-    metadata: {
-      apiName: "citationReceipts",
-      displayName: "citationReceipts",
-      pluralDisplayName: "citationReceipts",
+      apiName: "parentResource",
+      displayName: "parentResource",
+      pluralDisplayName: "parentResource",
       visibility: "NORMAL",
     },
   },
@@ -251,100 +292,150 @@ export const linkSystemModelCoversResource = defineLink({
   one: {
     object: objSystemModel,
     metadata: {
-      apiName: "systemModel",
-      displayName: "systemModel",
-      pluralDisplayName: "systemModel",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objResourceRecord,
-    metadata: {
       apiName: "coveredResources",
       displayName: "coveredResources",
       pluralDisplayName: "coveredResources",
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objResourceRecord,
+    metadata: {
+      apiName: "governingModel",
+      displayName: "governingModel",
+      pluralDisplayName: "governingModel",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMilestoneTracksReceipt = defineLink({
-  apiName: "milestoneTracksReceipt",
+export const linkMilestoneTracksModel = defineLink({
+  apiName: "milestoneTracksModel",
   one: {
     object: objMilestoneRecord,
     metadata: {
-      apiName: "milestoneRecord",
-      displayName: "milestoneRecord",
-      pluralDisplayName: "milestoneRecord",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCitationReceipt,
-    metadata: {
-      apiName: "trackedReceipts",
-      displayName: "trackedReceipts",
-      pluralDisplayName: "trackedReceipts",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkResourceRecordInSystem = defineLink({
-  apiName: "resourceRecordInSystem",
-  one: {
-    object: objResourceRecord,
-    metadata: {
-      apiName: "resourceRecordViaResourceRecordInSystem",
-      displayName: "resourceRecordViaResourceRecordInSystem",
-      pluralDisplayName: "resourceRecordViaResourceRecordInSystem",
+      apiName: "trackedModels",
+      displayName: "trackedModels",
+      pluralDisplayName: "trackedModels",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSystemModel,
     metadata: {
-      apiName: "systemModels",
-      displayName: "systemModels",
-      pluralDisplayName: "systemModels",
+      apiName: "trackingMilestone",
+      displayName: "trackingMilestone",
+      pluralDisplayName: "trackingMilestone",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionVerifyCitationStatus = defineCreateObjectAction({
-  objectType: objCitationReceipt,
-  apiName: "verify-citation-status",
-  displayName: "Verify Citation Status",
-  description: "Re-runs automated citation verification against the source URL and updates the verification status, attempt count, and isVerified flag.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    receiptDate: reqTs(),
-    citationStatus: reqStr(),
-    sourceUrl: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkCitationReceiptForFlow = defineLink({
+  apiName: "citationReceiptForFlow",
+  one: {
+    object: objResourceFlow,
+    metadata: {
+      apiName: "citationReceipts",
+      displayName: "citationReceipts",
+      pluralDisplayName: "citationReceipts",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objCitationReceipt,
+    metadata: {
+      apiName: "citedFlow",
+      displayName: "citedFlow",
+      pluralDisplayName: "citedFlow",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionRefreshResourceStats = defineCreateObjectAction({
-  objectType: objResourceRecord,
-  apiName: "refresh-resource-stats",
-  displayName: "Refresh Resource Statistics",
-  description: "Triggers a data pipeline refresh to update annual volume, depletion status, and last-updated timestamp for the resource record.",
+export const linkCitationReceiptForRecord = defineLink({
+  apiName: "citationReceiptForRecord",
+  one: {
+    object: objResourceRecord,
+    metadata: {
+      apiName: "citationReceipts",
+      displayName: "citationReceipts",
+      pluralDisplayName: "citationReceipts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCitationReceipt,
+    metadata: {
+      apiName: "citedRecord",
+      displayName: "citedRecord",
+      pluralDisplayName: "citedRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "globalResourceFlowToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "globalResourceFlowGovernedRecords",
+      displayName: "globalResourceFlowGovernedRecords",
+      pluralDisplayName: "globalResourceFlowGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objResourceRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "globalResourceFlowToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "globalResourceFlowDomainItems",
+      displayName: "globalResourceFlowDomainItems",
+      pluralDisplayName: "globalResourceFlowDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objResourceRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionBackfillFlowYear = defineCreateObjectAction({
+  objectType: objResourceFlow,
+  apiName: "backfill-flow-year",
+  displayName: "Backfill Flow Year",
+  description: "Backfills missing flow records for a specified year by inferring volumes from adjacent years and regional statistics.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    resourceName: reqStr(),
-    resourceCategory: reqStr(),
-    annualVolume: reqDbl(),
+    flowYear: reqInt(),
+    sourceRegion: reqStr(),
+    sinkRegion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -357,13 +448,32 @@ export const actionPromoteMilestone = defineCreateObjectAction({
   objectType: objMilestoneRecord,
   apiName: "promote-milestone",
   displayName: "Promote Milestone",
-  description: "Marks a milestone as completed and advances the completion ratio to 1.0, updating the target date tracking.",
+  description: "Advances a milestone from pending or in-progress to completed, recording the completion timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     milestoneName: reqStr(),
     targetDate: reqTs(),
-    isCompleted: reqBool(),
+    completionDate: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRefreshResourceStats = defineCreateObjectAction({
+  objectType: objResourceRecord,
+  apiName: "refresh-resource-stats",
+  displayName: "Refresh Resource Statistics",
+  description: "Recalculates estimated reserve and depletion status for a resource record based on the latest flow data.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    resourceName: reqStr(),
+    resourceCategory: reqStr(),
+    regionCode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -376,12 +486,12 @@ export const actionReviseSystemModel = defineCreateObjectAction({
   objectType: objSystemModel,
   apiName: "revise-system-model",
   displayName: "Revise System Model",
-  description: "Increments the feedback loop count, toggles dynamic mode, and stamps the last-revised timestamp for the system model.",
+  description: "Creates a new version of a system model by updating feedback loops, stocks, and flows while preserving the prior version.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     modelName: reqStr(),
-    modelDescription: reqStr(),
+    modelVersion: reqStr(),
     feedbackLoopCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -391,17 +501,17 @@ export const actionReviseSystemModel = defineCreateObjectAction({
   },
 });
 
-export const actionBackfillFlowYear = defineCreateObjectAction({
-  objectType: objResourceFlow,
-  apiName: "backfill-flow-year",
-  displayName: "Backfill Flow Year",
-  description: "Creates or updates a flow record for a specified year, recalculating confidence score and volume estimates.",
+export const actionVerifyCitationStatus = defineCreateObjectAction({
+  objectType: objCitationReceipt,
+  apiName: "verify-citation-status",
+  displayName: "Verify Citation Status",
+  description: "Re-fetches the cited source URL, compares the digest hash, and updates the verification status accordingly.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    flowVolume: reqDbl(),
-    flowYear: reqInt(),
-    sourceRegion: reqStr(),
+    sourceUrl: reqStr(),
+    retrievedAt: reqTs(),
+    verificationStatus: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

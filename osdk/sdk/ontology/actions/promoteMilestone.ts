@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteMilestone {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    completionRatio: {
-      displayName: 'CompletionRatio';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    completionDate: {
+      displayName: 'CompletionDate';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,16 +53,40 @@ export namespace promoteMilestone {
       nullable: false;
       type: 'string';
     };
-    isCompleted: {
-      displayName: 'IsCompleted';
+    isBlocked: {
+      displayName: 'IsBlocked';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
     milestoneName: {
       displayName: 'MilestoneName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    priority: {
+      displayName: 'Priority';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     targetDate: {
@@ -77,19 +107,15 @@ export namespace promoteMilestone {
       nullable: false;
       type: 'string';
     };
-    waveNumber: {
-      displayName: 'WaveNumber';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
   };
 
   /**
-   * Marks a milestone as completed and advances the completion ratio to 1.0, updating the target date tracking.
+   * Advances a milestone from pending or in-progress to completed, recording the completion timestamp.
    */
   export interface Params {
-    readonly completionRatio?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completionDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,23 +127,29 @@ export namespace promoteMilestone {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCompleted: ActionParam.PrimitiveType<'boolean'>;
+    readonly isBlocked?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly milestoneName: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly priority?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly targetDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly waveNumber?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a milestone as completed and advances the completion ratio to 1.0, updating the target date tracking.
+     * Advances a milestone from pending or in-progress to completed, recording the completion timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteMilestone.Params,
@@ -132,29 +164,33 @@ export namespace promoteMilestone {
 }
 
 /**
- * Marks a milestone as completed and advances the completion ratio to 1.0, updating the target date tracking.
+ * Advances a milestone from pending or in-progress to completed, recording the completion timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [completionRatio]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} completionDate
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isCompleted
+ * @param {ActionParam.PrimitiveType<"boolean">} [isBlocked]
  * @param {ActionParam.PrimitiveType<"string">} milestoneName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [priority]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"timestamp">} targetDate
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [waveNumber]
  */
 export interface promoteMilestone extends ActionDefinition<promoteMilestone.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteMilestone';
-    description: 'Marks a milestone as completed and advances the completion ratio to 1.0, updating the target date tracking.';
+    description: 'Advances a milestone from pending or in-progress to completed, recording the completion timestamp.';
     displayName: 'Promote Milestone';
     modifiedEntities: {
       MilestoneRecord: {
